@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Independent Quest | Unit 2 Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#13203f; --navy2:#1d2f5c; --gold:#f2b705; --gold-deep:#c98f00;
+    --cream:#fffaf0; --ink:#1b2240; --muted:#5b6283; --line:#e6dcc6;
+    --xred:#c8102e; --xgreen:#1e7b4f;
+    --red:#e4572e; --orange:#f39237; --green:#2a9d8f; --blue:#3a86ff; --purple:#8338ec;
+    --right:#1f9d6b; --rightbg:#e3f7ee; --wrong:#c0392b; --wrongbg:#fde8e6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--navy);color:var(--ink);font-family:"Nunito",Verdana,sans-serif;font-size:18px;line-height:1.55;overflow-x:hidden}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:
+    radial-gradient(2px 2px at 20px 30px,#fff8 50%,transparent 51%),
+    radial-gradient(2px 2px at 120px 90px,#fff6 50%,transparent 51%),
+    radial-gradient(3px 3px at 200px 160px,#fff5 50%,transparent 51%),
+    radial-gradient(2px 2px at 70px 200px,#fff7 50%,transparent 51%);
+    background-size:240px 240px;animation:fall 18s linear infinite}
+  @keyframes fall{to{background-position:0 240px}}
+  @media (prefers-reduced-motion:reduce){.snow{animation:none}}
+  .wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 16px 60px}
+  header.top{background:linear-gradient(135deg,var(--xgreen),var(--navy) 75%);border:3px solid var(--gold);border-radius:24px;padding:18px 20px;color:#fff;text-align:center;margin-bottom:16px}
+  .logo{display:block;max-width:240px;width:58%;height:auto;margin:0 auto 10px;background:#fff;border-radius:16px;padding:6px}
+  header h1{margin:4px 0 6px;font-size:clamp(28px,6vw,42px);font-weight:900;color:var(--gold);line-height:1.15}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .chip{background:#fff;color:var(--navy);font-weight:800;border-radius:999px;padding:6px 16px;font-size:17px}
+  .lights{font-size:22px;letter-spacing:6px;margin-top:10px}
+  /* Room map */
+  .map{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .door{background:var(--cream);border-radius:18px;padding:12px 8px;text-align:center;border:4px solid transparent;text-decoration:none;color:var(--ink)}
+  .door .ic{font-size:34px;line-height:1.1}
+  .door .nm{font-weight:900;font-size:16px;line-height:1.2;margin-top:4px}
+  .door .st{font-size:14px;font-weight:800;color:var(--muted);margin-top:4px}
+  .door.open{border-color:var(--gold)}
+  .door.done{border-color:var(--right)}
+  .door.done .st{color:var(--right)}
+  .door.locked{opacity:.6}
+  /* Cards */
+  .card{background:var(--cream);border-radius:22px;padding:18px 20px;margin:0 0 16px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+  .card h2{margin:0 0 8px;font-size:26px;font-weight:900;color:var(--navy)}
+  .card h3{margin:14px 0 6px;font-size:21px;color:var(--navy)}
+  .sectionTag{display:inline-block;background:var(--xred);color:#fff;font-weight:900;border-radius:10px;padding:2px 12px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .directions{list-style:none;padding:0;margin:0}
+  .directions li{padding:5px 0}
+  .standards{border:3px dashed var(--line);border-radius:16px;padding:10px 14px;font-size:15px;color:var(--muted);margin-top:12px}
+  .standards b{color:var(--navy)}
+  label.nameLbl{font-weight:800;display:block;margin:12px 0 4px}
+  input.name{font:inherit;font-size:20px;width:100%;max-width:420px;padding:10px 14px;border:3px solid var(--line);border-radius:14px}
+  input.name:focus{outline:4px solid var(--blue);outline-offset:1px}
+  .saved{color:var(--right);font-weight:800;font-size:15px}
+  .lockMsg{display:none;text-align:center;font-weight:800;color:var(--muted);padding:20px 10px;font-size:19px}
+  .room.locked .lockMsg{display:block}
+  .room.locked .roomBody{display:none}
+  .tip{background:#fff;border-left:8px solid var(--gold);border-radius:14px;padding:10px 14px;margin:8px 0 4px;font-size:17px}
+  .passage{background:#fff;border-radius:16px;padding:16px 18px;border:3px solid var(--line);margin-top:10px}
+  .passage h3{margin:0}
+  .passage p{margin:0 0 8px}
+  .pnum{display:inline-block;min-width:28px;font-weight:900;color:var(--muted);font-size:15px}
+  .q{background:#fff;border-radius:18px;padding:14px 16px;margin:14px 0 0;border:3px solid var(--line)}
+  .q.done-right{border-color:var(--right)}
+  .q.done-wrong{border-color:var(--wrong)}
+  .qhead{display:flex;gap:10px;align-items:flex-start}
+  .qnum{flex:none;background:var(--navy);color:var(--gold);font-weight:900;border-radius:12px;padding:2px 10px;font-size:17px}
+  .qtext{font-weight:800;flex:1}
+  .choices{display:grid;gap:8px;margin-top:10px}
+  .choice{font:inherit;font-size:17px;text-align:left;background:#f6f7fb;border:3px solid #dfe3ef;border-radius:14px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:flex-start;min-height:48px}
+  .choice .letter{flex:none;font-weight:900;color:var(--navy);background:#fff;border-radius:8px;padding:0 8px;border:2px solid #dfe3ef}
+  .choice:hover:not([disabled]){border-color:var(--blue);background:#eef4ff}
+  .choice:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+  .choice[disabled]{cursor:default}
+  .choice.right{background:var(--rightbg);border-color:var(--right)}
+  .choice.wrong{background:var(--wrongbg);border-color:var(--wrong)}
+  .feedback{margin-top:10px;border-radius:12px;padding:10px 14px;font-size:16px;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--rightbg);color:#0f5e40}
+  .feedback.bad{background:var(--wrongbg);color:#7d1f15}
+  .roomDone{display:none;margin-top:14px;text-align:center;background:var(--rightbg);border-radius:14px;padding:12px;font-weight:800;color:#0f5e40}
+  .roomDone.show{display:block}
+  .listen{font:inherit;font-size:15px;font-weight:800;background:var(--gold);color:var(--navy);border:none;border-radius:999px;padding:6px 14px;cursor:pointer;box-shadow:0 3px 0 var(--gold-deep);white-space:nowrap}
+  .listen.playing{background:var(--navy);color:var(--gold);box-shadow:none}
+  .listen:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+  .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .progress{position:sticky;top:0;z-index:5;background:var(--navy);padding:8px 0 10px}
+  .bar{height:16px;background:#2b3c6b;border-radius:999px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,var(--xred),var(--gold),var(--xgreen));transition:width .4s}
+  .ptext{color:#dfe6ff;font-weight:800;font-size:15px;margin-top:4px;text-align:center}
+  #finish{display:none;text-align:center}
+  #finish.show{display:block}
+  .key{font-size:68px;line-height:1}
+  .score{font-size:40px;font-weight:900;color:var(--navy);margin:6px 0}
+  .badge{display:inline-block;font-weight:900;border-radius:999px;padding:6px 18px;font-size:20px;margin-bottom:8px}
+  .shot{background:#fff;border:3px dashed var(--gold);border-radius:16px;padding:12px;margin-top:12px;font-size:17px}
+  .missed{font-size:16px;color:var(--muted)}
+  footer{text-align:center;color:#c7d0ee;font-size:14px;margin-top:20px}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  @media (max-width:520px){.door .nm{font-size:14px}.door .ic{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+
+  <header class="top">
+    <!-- Put your Literacy Locksmith logo in the same GitHub repo folder as this page, named logo.png -->
+    <img class="logo" src="logo.png" alt="The Literacy Locksmith logo" onerror="this.onerror=null;this.src='../logo.png';this.addEventListener('error',()=>this.style.display='none')">
+    <h1>🎄 Independent Quest 🎄</h1>
+    <div class="chips">
+      <span class="chip">📅 Wednesday, December 9th</span>
+      <span class="chip">📚 Unit 2 Review</span>
+    </div>
+    <div class="lights" aria-hidden="true">🔴🟡🟢🔵🔴🟡🟢🔵</div>
+  </header>
+
+  <div class="progress">
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="ptext" id="ptext">0 of 16 answered · 0 keys 🔑</div>
+  </div>
+
+  <nav class="map" aria-label="Quest rooms">
+    <a class="door" id="door1" href="#room1"><div class="ic">🗂️</div><div class="nm">Structure Sort</div><div class="st"></div></a>
+    <a class="door" id="door2" href="#room2"><div class="ic">🐶</div><div class="nm">"Dogs That Read Our Faces"</div><div class="st"></div></a>
+    <a class="door" id="door3" href="#room3"><div class="ic">🔐</div><div class="nm">Summary &amp; Compare Vault</div><div class="st"></div></a>
+  </nav>
+
+  <section class="card">
+    <span class="sectionTag">Start Here</span>
+    <h2>🗝️ Your Quest</h2>
+    <ul class="directions">
+      <li>✍️ Type your first name below.</li>
+      <li>🚪 Finish each room to unlock the next one.</li>
+      <li>🔊 Tap <b>Listen</b> to hear any passage or question.</li>
+      <li>👆 <b>One try</b> per question. Read carefully!</li>
+      <li>💾 Your work saves on this iPad. You can leave and come back.</li>
+      <li>📸 When you finish, screenshot your score and turn it in on Canvas.</li>
+    </ul>
+    <label class="nameLbl" for="name">My first name:</label>
+    <input class="name" id="name" type="text" autocomplete="off" placeholder="Type your name">
+    <span class="saved" id="savedMsg"></span>
+    <div class="standards no-read">
+      <b>Florida B.E.S.T. Standards:</b>
+      ELA.6.R.2.1 Text structure ·
+      ELA.6.R.2.2 Central idea ·
+      ELA.6.R.3.2 Summarize ·
+      ELA.6.R.3.3 Compare texts ·
+      ELA.K12.EE.1.1 Cite evidence
+    </div>
+  </section>
+
+  <!-- ROOM 1 -->
+  <section class="card room" id="room1">
+    <span class="sectionTag">Room 1</span>
+    <h2>🗂️ Structure Sort</h2>
+    <div class="roomBody">
+      <div class="tip">🔑 <b>Key Tip:</b> Look for signal words! <i>first, then</i> = chronological · <i>because, as a result</i> = cause and effect · <i>problem, to fix this</i> = problem and solution · <i>both, unlike, however</i> = compare and contrast · <i>for example, such as</i> = description</div>
+      <div id="r1Qs"></div>
+      <div class="roomDone" id="done1">🎉 Room 1 complete! Room 2 is unlocked. <a href="#room2">Go to Room 2 ⬇️</a></div>
+    </div>
+  </section>
+
+  <!-- ROOM 2 -->
+  <section class="card room" id="room2">
+    <span class="sectionTag">Room 2</span>
+    <h2>🐶 Passage Room</h2>
+    <div class="lockMsg">🔒 Finish Room 1 to unlock this room.</div>
+    <div class="roomBody">
+      <div class="passage" id="dogs">
+        <div class="row"><h3>Dogs That Read Our Faces</h3><button class="listen" data-target="dogs">🔊 Listen</button></div>
+        <p><span class="pnum no-read">[1]</span> Have you ever noticed that a dog seems to know when you are sad? Scientists have wondered the same thing. Over the past twenty years, researchers have studied how dogs pay attention to human faces. What they have found is surprising: dogs are skilled at reading our expressions.</p>
+        <p><span class="pnum no-read">[2]</span> In one study in Austria, scientists first trained dogs to touch a computer screen showing a photo of a person's face. Some dogs got a treat for choosing a happy face, and others got a treat for choosing an angry face. Next, the scientists showed the dogs only half of a face, such as just the eyes or just the mouth, of people the dogs had never seen. Many of the dogs still chose the correct expression. This showed that the dogs had learned what happy and angry faces look like. They had not simply memorized the photos.</p>
+        <p><span class="pnum no-read">[3]</span> Other researchers noticed something else. When dogs look at a human face, their eyes often move to the left side of the face first. People do the same thing when they read each other's emotions. Dogs do not do this when they look at other dogs. This suggests that dogs may have a special way of studying human faces.</p>
+        <p><span class="pnum no-read">[4]</span> Why are dogs so good at this? Dogs have lived alongside people for thousands of years. Dogs that understood people's moods were more likely to get food, care, and a safe place to sleep. As a result, over many generations, dogs became better and better at "reading" humans. Some scientists believe dogs even developed a small muscle that lets them raise their inner eyebrows. That muscle creates the "puppy-dog eyes" that people find so hard to resist.</p>
+        <p><span class="pnum no-read">[5]</span> So the next time your dog tilts its head and stares at you, it may really be reading your face.</p>
+      </div>
+      <div id="r2Qs"></div>
+      <div class="roomDone" id="done2">🎉 Room 2 complete! The Vault is unlocked. <a href="#room3">Go to the Vault ⬇️</a></div>
+    </div>
+  </section>
+
+  <!-- ROOM 3 -->
+  <section class="card room" id="room3">
+    <span class="sectionTag">Room 3</span>
+    <h2>🔐 Summary &amp; Compare Vault</h2>
+    <div class="lockMsg">🔒 Finish Room 2 to unlock the Vault.</div>
+    <div class="roomBody">
+      <div class="tip">🔑 <b>Key Tip:</b> A strong summary starts with the central idea, keeps only the key points, and has <b>no opinions</b>. To compare texts, ask: <i>How are they alike? How are they different?</i></div>
+      <p>Read this short text. You will compare it with "Dogs That Read Our Faces."</p>
+      <div class="passage" id="cats">
+        <div class="row"><h3>Cats Are Watching, Too</h3><button class="listen" data-target="cats">🔊 Listen</button></div>
+        <p><span class="pnum no-read">[1]</span> Cats have a reputation for ignoring people. However, scientists have found that cats pay more attention than we think. In experiments, many cats could tell their owner's voice apart from a stranger's voice.</p>
+        <p><span class="pnum no-read">[2]</span> Unlike dogs, though, cats do not seem to study human faces as closely. In one study, some cats looked back and forth between their owner and a strange object, and they stayed calmer when the owner seemed relaxed. Still, the changes in the cats' behavior were small.</p>
+        <p><span class="pnum no-read">[3]</span> Scientists say cats may understand us more than they let on. They just do not show it the way dogs do.</p>
+      </div>
+      <div id="r3Qs"></div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section class="card" id="finish">
+    <div class="key">🎁</div>
+    <h2>Quest Complete!</h2>
+    <div class="score" id="scoreText"></div>
+    <div class="badge" id="badge"></div>
+    <p id="finishMsg"></p>
+    <p class="missed" id="missedText"></p>
+    <div class="shot">📸 <b>Take a screenshot</b> of this box now (press the top button and the side button at the same time). Then upload it to the <b>Independent Quest</b> assignment on Canvas.<br><b id="shotName"></b> · Independent Quest · Wed., Dec. 9</div>
+  </section>
+
+  <footer>The Literacy Locksmith · Created and copyrighted by Donna Rees</footer>
+</div>
+
+<script>
+/* ---------- QUESTIONS ---------- */
+const QUESTIONS = [
+  // ROOM 1: Structure Sort
+  {id:"a1", room:1, q:"“In 1513, Juan Ponce de León landed on Florida's coast. Years later, Spanish settlers built St. Augustine. Today, it is the oldest city in the United States.” Which structure is this?",
+   c:["Description","Chronological","Cause and effect","Problem and solution"], a:1,
+   why:"Dates and words like years later and today show time order. That is chronological."},
+  {id:"a2", room:1, q:"“Many students were tardy because the hallway was crowded. As a result, the school opened a second staircase.” Which structure is this?",
+   c:["Cause and effect","Compare and contrast","Description","Chronological"], a:0,
+   why:"A crowded hallway caused tardies, and that led to a new staircase. Because and as a result signal cause and effect."},
+  {id:"a3", room:1, q:"“Both sharks and dolphins have fins and live in the ocean. However, a shark is a fish, while a dolphin is a mammal that breathes air.” Which structure is this?",
+   c:["Problem and solution","Chronological","Compare and contrast","Cause and effect"], a:2,
+   why:"Both shows a likeness, and however and while show differences."},
+  {id:"a4", room:1, q:"“Litter was piling up at the park. To solve this, the city added more trash cans and started a monthly cleanup day.” Which structure is this?",
+   c:["Description","Compare and contrast","Chronological","Problem and solution"], a:3,
+   why:"Litter is the problem. More trash cans and cleanup days are the solutions."},
+  {id:"a5", room:1, q:"“The Everglades is a huge, slow-moving river of grass. It is home to many animals, such as alligators, herons, and the rare Florida panther.” Which structure is this?",
+   c:["Description","Cause and effect","Problem and solution","Chronological"], a:0,
+   why:"It gives details about one topic, the Everglades. Such as is a description signal."},
+  {id:"a6", room:1, q:"Which signal word or phrase would MOST likely appear in a cause and effect text?",
+   c:["similarly","for example","consequently","first"], a:2,
+   why:"Consequently means as a result. It shows an effect."},
+
+  // ROOM 2: Dogs passage
+  {id:"b1", room:2, q:"Which sentence BEST states the central idea of “Dogs That Read Our Faces”?",
+   c:["Dogs get treats when they touch a computer screen.",
+      "Scientists have found that dogs are skilled at reading human facial expressions, likely because they have lived with people for so long.",
+      "Dogs make puppy-dog eyes to get food from their owners.",
+      "Dogs are smarter than cats."], a:1,
+   why:"This is the umbrella idea. The studies and the history all support it. D is an opinion, and A and C are details."},
+  {id:"b2", room:2, q:"How is paragraph 2 MAINLY organized?",
+   c:["Compare and contrast","Problem and solution","Chronological","Description"], a:2,
+   why:"Paragraph 2 explains the steps of the study in order. The signal words first, next, and still show the sequence."},
+  {id:"b3", room:2, q:"Which text structure does the author use in paragraph 4?",
+   c:["Cause and effect","Chronological","Compare and contrast","Problem and solution"], a:0,
+   why:"Living with people (cause) made dogs better at reading humans (effect). As a result is the signal."},
+  {id:"b4", room:2, q:"<b>Part A:</b> What did the Austria study show about dogs?",
+   c:["Dogs only recognize the faces of their own owners.",
+      "Dogs prefer happy faces to angry faces.",
+      "Dogs learned what happy and angry faces look like, even on strangers.",
+      "Dogs cannot see photos on a computer screen."], a:2,
+   why:"The dogs picked the right expression on half-faces of strangers, so they learned the expressions themselves."},
+  {id:"b5", room:2, q:"<b>Part B:</b> Which sentence BEST supports your answer to Part A?",
+   c:["“Some dogs got a treat for choosing a happy face.”",
+      "“They had not simply memorized the photos.”",
+      "“Dogs have lived alongside people for thousands of years.”",
+      "“People do the same thing when they read each other's emotions.”"], a:1,
+   why:"This sentence proves that the dogs truly learned the expressions instead of remembering pictures."},
+
+  // ROOM 3: Summary & Compare Vault
+  {id:"c1", room:3, q:"Which is the BEST summary of “Dogs That Read Our Faces”?",
+   c:["Dogs are the best pets because they always know how you feel.",
+      "Studies show dogs can recognize happy and angry faces, even on strangers, and they study human faces in a special way. Scientists think dogs built this skill over thousands of years of living with people.",
+      "Dogs touched a screen. They got treats. They looked left. They have eyebrow muscles. They tilt their heads.",
+      "A study about dogs took place in Austria."], a:1,
+   why:"B has the central idea and the key points in your own words. A is an opinion, C is a list of small details, and D is one detail."},
+  {id:"c2", room:3, q:"A student wrote this summary: “Scientists study how dogs read faces, and I think it is the coolest discovery ever.” What is the BIGGEST problem with it?",
+   c:["It is too long.","It includes the student's opinion.","It does not mention dogs.","It uses too many details."], a:1,
+   why:"“I think it is the coolest discovery ever” is an opinion. Summaries should be objective."},
+  {id:"c3", room:3, q:"How are “Dogs That Read Our Faces” and “Cats Are Watching, Too” ALIKE?",
+   c:["Both tell a made-up story about a pet.",
+      "Both explain how to train a pet.",
+      "Both use scientific studies to explain how pets understand people.",
+      "Both argue that people should adopt more pets."], a:2,
+   why:"Both texts share what scientists learned about how pets pay attention to humans."},
+  {id:"c4", room:3, q:"How are the two texts DIFFERENT?",
+   c:["The dog text shows dogs study human faces closely, while the cat text says cats show smaller reactions to people.",
+      "The dog text is about animals, but the cat text is about people.",
+      "The cat text uses studies, but the dog text uses none.",
+      "The dog text is fiction, but the cat text is nonfiction."], a:0,
+   why:"Dogs read our faces closely. Cats understand us but show it less. Both texts use studies, and both are nonfiction."},
+  {id:"c5", room:3, q:"In “Cats Are Watching, Too,” which word in paragraph 2 signals that the author is CONTRASTING cats with dogs?",
+   c:["Still","Unlike","calmer","study"], a:1,
+   why:"“Unlike dogs” shows a difference between cats and dogs."}
+];
+const TOTAL = QUESTIONS.length;
+const STORE_KEY = "unit2quest_dec9_v1";
+const LETTERS = ["A","B","C","D"];
+
+/* ---------- SAVE / LOAD (on this iPad) ---------- */
+let state = {name:"", answers:{}};
+function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.answers) state = s; }catch(e){} }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+if (new URLSearchParams(location.search).has("reset")) { try{ localStorage.removeItem(STORE_KEY); }catch(e){} }
+load();
+
+/* ---------- BUILD ---------- */
+QUESTIONS.forEach((item, i) => {
+  const box = document.createElement("div");
+  box.className = "q"; box.id = "q-" + item.id;
+  box.innerHTML =
+    `<div class="qhead"><span class="qnum no-read">${i+1}</span><div class="qtext">${item.q}</div>
+     <button class="listen" data-target="q-${item.id}">🔊</button></div>
+     <div class="choices">${item.c.map((t,j)=>`<button class="choice" data-q="${item.id}" data-i="${j}"><span class="letter no-read">${LETTERS[j]}</span><span>${t}</span></button>`).join("")}</div>
+     <div class="feedback" id="fb-${item.id}"></div>`;
+  document.getElementById("r" + item.room + "Qs").appendChild(box);
+});
+
+function showAnswer(item, pick){
+  const box = document.getElementById("q-" + item.id);
+  box.querySelectorAll(".choice").forEach((b,j)=>{
+    b.disabled = true;
+    if (j === item.a) b.classList.add("right");
+    if (j === pick && pick !== item.a) b.classList.add("wrong");
+  });
+  const ok = pick === item.a;
+  box.classList.add(ok ? "done-right" : "done-wrong");
+  const fb = document.getElementById("fb-" + item.id);
+  fb.className = "feedback show " + (ok ? "good" : "bad");
+  fb.innerHTML = (ok ? "🔑 <b>Key earned!</b> " : `🔒 <b>Not quite.</b> The answer is <b>${LETTERS[item.a]}</b>. `) + item.why;
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest(".choice");
+  if (!btn || btn.disabled) return;
+  const item = QUESTIONS.find(q => q.id === btn.dataset.q);
+  if (state.answers[item.id] !== undefined) return; // one try only
+  state.answers[item.id] = +btn.dataset.i;
+  save();
+  showAnswer(item, state.answers[item.id]);
+  update(true);
+});
+
+/* ---------- ROOMS, PROGRESS, FINISH ---------- */
+function roomComplete(r){ return QUESTIONS.filter(q => q.room === r).every(q => state.answers[q.id] !== undefined); }
+let finished = false;
+function update(live){
+  const done = Object.keys(state.answers).length;
+  const right = QUESTIONS.filter(q => state.answers[q.id] === q.a).length;
+  document.getElementById("fill").style.width = (done / TOTAL * 100) + "%";
+  document.getElementById("ptext").textContent = `${done} of ${TOTAL} answered · ${right} keys 🔑`;
+  [1,2,3].forEach(r => {
+    const unlocked = r === 1 || roomComplete(r - 1);
+    const complete = roomComplete(r);
+    document.getElementById("room" + r).classList.toggle("locked", !unlocked);
+    const door = document.getElementById("door" + r);
+    door.className = "door " + (complete ? "done" : unlocked ? "open" : "locked");
+    const n = QUESTIONS.filter(q => q.room === r).length;
+    const k = QUESTIONS.filter(q => q.room === r && state.answers[q.id] !== undefined).length;
+    door.querySelector(".st").textContent = complete ? "✅ Complete" : unlocked ? `🔓 ${k} of ${n}` : "🔒 Locked";
+    const dn = document.getElementById("done" + r);
+    if (dn) dn.classList.toggle("show", complete);
+  });
+  if (done === TOTAL) finish(right, live);
+}
+function finish(right, live){
+  const f = document.getElementById("finish");
+  f.classList.add("show");
+  document.getElementById("scoreText").textContent = `${right} / ${TOTAL}`;
+  const badge = document.getElementById("badge");
+  let msg;
+  if (right >= 15){ badge.textContent = "🥇 Gold Key"; badge.style.background = "#f2b705"; msg = "Amazing! You unlocked every room like a true Literacy Locksmith."; }
+  else if (right >= 12){ badge.textContent = "🥈 Silver Key"; badge.style.background = "#d9dee8"; msg = "Great job! Reread the explanations for the ones you missed."; }
+  else { badge.textContent = "🥉 Bronze Key"; badge.style.background = "#e8b38a"; msg = "Good effort! Review the Key Tips and the explanations for the ones you missed."; }
+  document.getElementById("finishMsg").textContent = msg;
+  const missed = QUESTIONS.map((q,i) => state.answers[q.id] !== q.a ? (i+1) : null).filter(Boolean);
+  document.getElementById("missedText").textContent = missed.length ? `Questions to review: ${missed.join(", ")}` : "You didn't miss any! 🎉";
+  document.getElementById("shotName").textContent = state.name || "Name: ________";
+  if (live && !finished){ finished = true; f.scrollIntoView({behavior:"smooth", block:"center"}); confetti(); }
+}
+
+/* ---------- NAME ---------- */
+const nameEl = document.getElementById("name");
+nameEl.value = state.name || "";
+nameEl.addEventListener("input", () => {
+  state.name = nameEl.value.trim(); save();
+  document.getElementById("savedMsg").textContent = state.name ? " 💾 Saved" : "";
+  document.getElementById("shotName").textContent = state.name || "Name: ________";
+});
+
+/* ---------- RESTORE ---------- */
+QUESTIONS.forEach(q => { if (state.answers[q.id] !== undefined) showAnswer(q, state.answers[q.id]); });
+finished = Object.keys(state.answers).length === TOTAL;
+update(false);
+
+/* ---------- READ ALOUD (Google US English voice) ---------- */
+let voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => v.name === "Google US English")
+       || vs.find(v => v.lang === "en-US" && /google/i.test(v.name))
+       || vs.find(v => v.lang === "en-US" && /samantha|female/i.test(v.name))
+       || vs.find(v => v.lang === "en-US") || null;
+}
+if ("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let playingBtn = null;
+function readableText(el){
+  const clone = el.cloneNode(true);
+  clone.querySelectorAll(".no-read, .listen, .feedback:not(.show)").forEach(n => n.remove());
+  clone.querySelectorAll(".choice").forEach((c,j) => c.insertAdjacentText("afterbegin", ` Choice ${LETTERS[j]}. `));
+  return clone.innerText.replace(/\s+/g," ").trim();
+}
+function stopSpeak(){ speechSynthesis.cancel(); if (playingBtn){ playingBtn.classList.remove("playing"); playingBtn.textContent = playingBtn.dataset.label; playingBtn = null; } }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".listen"); if (!b || !("speechSynthesis" in window)) return;
+  const wasMe = playingBtn === b; stopSpeak(); if (wasMe) return;
+  const text = readableText(document.getElementById(b.dataset.target));
+  const parts = text.match(/[^.!?]+[.!?”"]*\s*/g) || [text];
+  b.dataset.label = b.dataset.label || b.textContent;
+  b.textContent = "⏹ Stop"; b.classList.add("playing"); playingBtn = b;
+  parts.forEach((p,i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    if (voice) u.voice = voice; u.lang = "en-US"; u.rate = 0.95;
+    if (i === parts.length - 1) u.onend = () => { if (playingBtn === b) stopSpeak(); };
+    speechSynthesis.speak(u);
+  });
+});
+
+/* ---------- CONFETTI ---------- */
+function confetti(){
+  const cv = document.getElementById("confetti"), ctx = cv.getContext("2d");
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ["#c8102e","#1e7b4f","#f2b705","#ffffff","#3a86ff","#e4572e"];
+  const bits = Array.from({length:200}, () => ({
+    x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*0.6,
+    w: 6+Math.random()*8, h: 8+Math.random()*10, vy: 2+Math.random()*4,
+    vx: -2+Math.random()*4, r: Math.random()*6, vr: -0.2+Math.random()*0.4,
+    c: colors[Math.floor(Math.random()*colors.length)]
+  }));
+  let t = 0;
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    bits.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+    if (++t < 260) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+</script>
+</body>
+</html>
